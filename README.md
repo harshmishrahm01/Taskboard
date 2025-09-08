@@ -14,3 +14,5 @@ used PEP 257 One Liner Docstring Format
     docker build -t taskboard:latest . 
 - To run the build:
     docker run --rm -p 8000:8000 --name taskboard taskboard:latest
+## How to Run Tests:
+    python manage.py test
