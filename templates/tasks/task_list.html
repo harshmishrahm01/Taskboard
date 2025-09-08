@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">My Tasks</h1>
+            <p class="text-gray-600 mt-1">Manage your daily activities and track your progress</p>
+        </div>
+        <a href="{% url 'task_create' %}" class="mt-3 md:mt-0 inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md shadow-sm transition duration-300 ease-in-out">
+            <i class="fas fa-plus mr-2"></i> Add Task
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Active Tasks -->
+        <div class="bg-white rounded-lg shadow-md p-5 border-t-4 border-blue-500">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-clipboard-list text-blue-500 mr-2"></i> Active Tasks
+            </h2>
+            
+            <div class="space-y-3">
+                {% for task in tasks %}
+                    {% if not task.completed %}
+                        <div class="bg-gray-50 p-4 rounded-md border border-gray-200 hover:border-blue-300 transition-colors duration-200">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-start">
+                                    <form method="post" action="{% url 'task_complete' task.pk %}" class="mr-3">
+                                        {% csrf_token %}
+                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-gray-300 hover:border-green-500 hover:bg-green-100 transition-colors duration-200" title="Mark as complete">
+                                            <i class="fas fa-check text-transparent hover:text-green-500"></i>
+                                        </button>
+                                    </form>
+                                    <span class="text-gray-800">{{ task.title }}</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <a href="{% url 'task_edit' task.pk %}" class="text-gray-500 hover:text-blue-600 transition-colors duration-200" title="Edit task">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'task_delete' task.pk %}" class="text-gray-500 hover:text-red-600 transition-colors duration-200" title="Delete task">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-2">
+                                Added {{ task.created_at|date:"M d, Y" }}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="text-center py-6 text-gray-500">
+                        <i class="fas fa-clipboard-check text-3xl mb-2"></i>
+                        <p>No active tasks. Add one to get started!</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Completed Tasks -->
+        <div class="bg-white rounded-lg shadow-md p-5 border-t-4 border-green-500">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-check-circle text-green-500 mr-2"></i> Completed Tasks
+            </h2>
+            
+            <div class="space-y-3">
+                {% for task in tasks %}
+                    {% if task.completed %}
+                        <div class="bg-gray-50 p-4 rounded-md border border-gray-200">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-start">
+                                    <form method="post" action="{% url 'task_complete' task.pk %}" class="mr-3">
+                                        {% csrf_token %}
+                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-100 border-2 border-green-500 text-green-500" title="Mark as incomplete">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                    <span class="line-through text-gray-500">{{ task.title }}</span>
+                                </div>
+                                <div>
+                                    <a href="{% url 'task_delete' task.pk %}" class="text-gray-400 hover:text-red-600 transition-colors duration-200" title="Delete task">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="text-xs text-gray-400 mt-2">
+                                Completed on {{ task.created_at|date:"M d, Y" }}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="text-center py-6 text-gray-500">
+                        <i class="fas fa-check-double text-3xl mb-2"></i>
+                        <p>No completed tasks yet. Keep going!</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notes Section -->
+<div class="mt-12 mb-6">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800">My Notes</h2>
+            <p class="text-gray-600 mt-1">Keep track of important information and ideas</p>
+        </div>
+        <a href="{% url 'note_create' %}" class="mt-3 md:mt-0 inline-flex items-center px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-md shadow-sm transition duration-300 ease-in-out">
+            <i class="fas fa-sticky-note mr-2"></i> Add Note
+        </a>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for note in notes %}
+            <div class="bg-yellow-50 rounded-lg shadow-md overflow-hidden border border-yellow-100 hover:shadow-lg transition-shadow duration-300">
+                {% if note.image %}
+                    <div class="h-48 overflow-hidden">
+                        <img src="{{ note.image.url }}" alt="Note image" class="w-full h-full object-cover">
+                    </div>
+                {% endif %}
+                <div class="p-5 {% if not note.image %}h-full{% endif %}">
+                    <p class="text-gray-800 whitespace-pre-line">{{ note.content }}</p>
+                    <div class="flex justify-between items-center mt-4 pt-3 border-t border-yellow-200">
+                        <span class="text-xs text-gray-500">{{ note.created_at|date:"M d, Y" }}</span>
+                        <a href="{% url 'note_delete' note.pk %}" class="text-gray-500 hover:text-red-600 transition-colors duration-200" title="Delete note">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-span-3 text-center py-12 bg-white rounded-lg shadow-md">
+                <i class="fas fa-sticky-note text-4xl text-yellow-300 mb-3"></i>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">No Notes Yet</h3>
+                <p class="text-gray-600 mb-4">Add your first note to keep track of important information</p>
+                <a href="{% url 'note_create' %}" class="inline-flex items-center px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-md shadow-sm transition duration-300 ease-in-out">
+                    <i class="fas fa-plus mr-2"></i> Add Your First Note
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

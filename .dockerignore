@@ -1,0 +1,22 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.pyc
+
+# Env
+.venv/
+.env
+
+# VCS
+.git
+.gitignore
+
+# Local artifacts
+media/
+static/
+staticfiles/
+*.sqlite3
+
+# OS/editor
+.DS_Store
+.vscode/
